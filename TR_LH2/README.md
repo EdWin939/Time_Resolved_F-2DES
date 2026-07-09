@@ -1,0 +1,21 @@
+### LH2-FDCG-2DES
+This is a minimal working version. I will modularise and optimise the experience.
+Here are the steps to perform time-resolved fluorescence-detected coarse grained 2DES. Note that many files may require path changes.
+
+1. You need to make sure that your system has installed Python and a required package, numpy. You also need NISE_2017 package found at  https://github.com/GHlacour/NISE_2017.
+2. You run the two files with Python: gen_energy_LH2.py and gen_dipole.py, and it generates large Energy.txt and Dipole.txt files into the 'inputs' folder. 
+3.  Then you need to convert the txt files to the binary files in order to run the NISE calculation. Run the comment: ~/NISE/NISE_2017/bin/translate inputs/inpTra(Here you need to change the location to where your NISE_2017 program is installed)
+4.  Now, you can run the MC-FRET calculation to generate the rate matrix by submitting the submit_mcfret.sh file, which will generate the rate matrices with and without thermal correction. You can choose which you want. You need to note that the rate matrix name for the FDCG-2DES calculation is "RateMatrix.dat.", therefore rename your chosen matrix to this. Move it into the 'inputs' directory
+5. Now you can run submitFDCG.sh The first run has to use "Technique FD_CG_2DES" line in inputFDCG file, this will do heavy calculation (8 hours) of the window and doorway .dat files. Every subsequent FDCG run can use those files without recalculating by setting "Technique FD_CG_2DES_combine" in the inputFDCG. The output is a 2D.*.dat file for each polarisation (par, cro,...) containing the 2D spectrum information, which can be plotted using Plot2D_w_ROI.py or plot2D.py. The window and doorway functions doorway.dat, windows_\*.dat need to be moved to the 'inputs' directory. The intermediate files starting with R can be deleted (careful not to delete RateMatrix.dat with rm R\*.dat).
+
+
+To run a single TR FDCG 2DES, submit_TR_FDCG.sh is used. It first requires creating t4s.txt in inputs directory with the t4 list in ps (example provided), then running QFacs_TR.py. This creates ManyQs.dat, an input to submit_TR_FDCG.sh. Output is a folder 'default_parameters' with 2D.\*.dat for each t4. The evolution can be plotted using gif.py. The evolution can be described by integrating peak amplitude, saving their evolutions, and fitting them, all using t4dependenceUniversal.py. this creates peak_evolution.csv containing the integrated peak intensity for each t4, and fitted_parameters_*.csv depending on fit type. The evolution and fit can be plotted using ploT4Universal.py
+
+To run a sweep over varied annihilation and radiative timescales, create sets of parameters in inputs/pars.txt manually or using gen_pars.py. then run submitParamLoop.sh. note that energy and dipole .bin files, the inputFDCG, ProjectCG.txt, window and doorway .dat files, t4s.txt, and RateMatrix.dat need to be in 'inputs' folder or specified in the .sh. this creates a folder with subfolders for each parameter set containing its own TR data. A bash loop can be used to run fitting and plotting for all of them. The fitted parameters from those parameters sets can be collected using collect*.py scripts into .csv master files and the dependence on inputted parameters can be explored using figure*.py scripts depending on peak.
+
+To run a standard FDCG 2DES with perhaps custom t4, submitT2vary.sh can be run. It requires Waitingtime.dat file in inputs folder with the set of t2 values. Within the .sh, one can specify the t4. The result is similar to TR analysis above. t2dependenceFit.py and t2plot_trace.py are used for fitting and plotting.
+
+To compare TR analysis between different RateMatrix scalings, use submitRateVariation.sh, which requires rate_scales.txt as input. It again produces a folder with subfolders for each scaling containing the 2D spectra data. Universal scripts as in standard TR can be used for analysis.
+
+Lastly, QFacs.py generates quantum yields for infinite t4, _TR version does so for a set of t4s in t4s.txt, and _forT2 is used internally in t2 variation .sh. All of those return ManyQs.dat containing Q1 and Q2 values for all segments and pairs for each t4. PlotQs.py and PlotQratio.py can plot the evolution of Q average Q factors as function of t4.
+

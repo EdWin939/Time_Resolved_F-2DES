@@ -1,0 +1,10 @@
+InputEnergy Energy.txt
+InputDipole Dipole.txt
+OutputEnergy Energy.bin
+OutputDipole Dipole.bin
+Singles 27
+Doubles 0
+Skip Doubles
+Length 1000000
+InputFormat   GROASC
+OutputFormat  GROBIN
